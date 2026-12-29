@@ -1,0 +1,23 @@
+# Build directories
+build/
+build-*/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+
+# Editor / OS
+*.swp
+*~
+.DS_Store
+.idea/
+.vscode/
+compile_commands.json
+
+# Local previews, logs, and secrets
+*.log
+*.xwd
+*.tmp
+*.token
+*.key
+*.pem
+.env
