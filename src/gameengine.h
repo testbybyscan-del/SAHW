@@ -45,6 +45,16 @@ public:
     };
     Q_ENUM(CarryKind)
 
+    // Direction the character faces on screen. Down = toward the camera,
+    // Up = away from the camera (back view).
+    enum class FacingDirection {
+        Down = 0,
+        Up,
+        Left,
+        Right
+    };
+    Q_ENUM(FacingDirection)
+
     enum class AiState {
         Idle,
         Wander,
@@ -60,6 +70,7 @@ public:
         double radius = 0.34;
         bool moving = false;
         bool facingLeft = false;
+        FacingDirection facing = FacingDirection::Down;
         bool running = false;
         double walkPhase = 0.0;
         double jumpY = 0.0;

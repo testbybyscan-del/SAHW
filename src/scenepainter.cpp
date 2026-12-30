@@ -2316,10 +2316,20 @@ void ScenePainter::drawCharacter(QPainter &p, int id, double t)
                        QColor(softCol.red(), softCol.green(), softCol.blue(), int(85 + 55 * pulse)), 32);
     }
 
+    const bool isHousewife = (id == GameEngine::HousewifeId);
+    const bool facingUp = isHousewife && c.facing == GameEngine::FacingDirection::Up;
+    const bool facingLeft = isHousewife
+            ? (c.facing == GameEngine::FacingDirection::Left)
+            : c.facingLeft;
+
     // Pick the animation frame.
     QString spriteName;
-    if (id == GameEngine::HousewifeId) {
-        if (c.carrying != GameEngine::CarryKind::None) {
+    if (isHousewife) {
+        if (facingUp) {
+            // Back view when walking away from the camera. The sprite pack has
+            // only a standing back pose; a small vertical bob conveys the steps.
+            spriteName = QStringLiteral("housewife/back");
+        } else if (c.carrying != GameEngine::CarryKind::None) {
             spriteName = QStringLiteral("housewife/hold");
         } else if (c.moving) {
             const int frame = int(std::floor(c.walkPhase)) % 8;
@@ -2355,16 +2365,25 @@ void ScenePainter::drawCharacter(QPainter &p, int id, double t)
     }
 
     const QImage &img = sprite(spriteName);
-    if (!img.isNull())
-        drawBillboard(p, img, x, baseY, z, height, c.facingLeft);
+    double spriteBaseY = baseY;
+    if (facingUp && c.moving && !c.jumping)
+        spriteBaseY += 0.03 * std::fabs(std::sin(c.walkPhase * 1.5707963267948966));
 
-    // Carried item in hands / mouth, drawn in front of the sprite.
-    if (c.carrying != GameEngine::CarryKind::None) {
-        const double dir = c.facingLeft ? -1.0 : 1.0;
+    // Carried item in hands / mouth, drawn in front of the sprite (except in
+    // the back view, where the body hides the item carried in front of it).
+    const auto drawCarriedItem = [&]() {
+        if (c.carrying == GameEngine::CarryKind::None)
+            return;
+        const double dir = facingLeft ? -1.0 : 1.0;
         double ix = x, iy = baseY, iz = z, itemScale = 0.6;
-        if (id == GameEngine::HousewifeId) {
-            ix += dir * 0.25;
-            iz += 0.06;
+        if (isHousewife) {
+            if (facingUp) {
+                ix = x;
+                iz = z - 0.08;
+            } else {
+                ix += dir * 0.25;
+                iz += 0.06;
+            }
             iy = baseY + 0.98;
             itemScale = (c.carrying == GameEngine::CarryKind::Bowl) ? 0.78 : 0.72;
         } else if (isDog) {
@@ -2393,7 +2412,14 @@ void ScenePainter::drawCharacter(QPainter &p, int id, double t)
                 drawPoopLocal(p, 0.78);
             p.restore();
         }
-    }
+    };
+
+    if (facingUp)
+        drawCarriedItem();
+    if (!img.isNull())
+        drawBillboard(p, img, x, spriteBaseY, z, height, facingLeft);
+    if (!facingUp)
+        drawCarriedItem();
 
     // Speech bubble for a hungry AI pet.
     if (id != GameEngine::HousewifeId && m_engine->roleMode() == 0 && c.demanding

@@ -4,7 +4,7 @@
 
 ## Графика (спрайты)
 
-- **Kenney — Toon Characters: Female person** (позы `idle`, `walk0–walk7`, `hold`).
+- **Kenney — Toon Characters: Female person** (позы `idle`, `walk0–walk7`, `hold`, `back` — вид со спины для движения вверх).
   Источник: https://kenney.nl/assets/toon-characters-1 (зеркало: https://github.com/shorepine/kenney, `2d/Toon Characters/Female person`).
 - **Kenney — Background Elements Remastered** (деревья, кусты, облака).
   Источник: https://kenney.nl/assets/background-elements-remastered (зеркало `shorepine/kenney`).

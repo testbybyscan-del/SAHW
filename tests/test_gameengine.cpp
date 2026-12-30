@@ -45,6 +45,7 @@ class GameEngineTest : public QObject
 private slots:
     void initialStateAndSeeds();
     void housewifeMovementAndCollisions();
+    void housewifeFacingDirection();
     void bowlPickupDropAndEmptyAction();
     void feedingAndBowlRespawn();
     void hungryPetDemandsFoodWithoutBowl();
@@ -174,6 +175,39 @@ void GameEngineTest::housewifeMovementAndCollisions()
     const QPointF atFence = engine.character(Id::HousewifeId).pos;
     QVERIFY(atFence.x() <= Sahw::PlayMax + 0.001);
     QVERIFY(atFence.x() > 7.45);
+}
+
+void GameEngineTest::housewifeFacingDirection()
+{
+    GameEngine engine(nullptr, false, false);
+    engine.newGameWithSeed(12345);
+    using Id = GameEngine::CharacterId;
+    using Facing = GameEngine::FacingDirection;
+
+    engine.placeCharacterForTest(Id::HousewifeId, QPointF(4.5, 3.0));
+    QCOMPARE(engine.character(Id::HousewifeId).facing, Facing::Down);
+
+    auto tap = [&](int key) {
+        engine.keyPress(key);
+        engine.advance(0.2);
+        engine.keyRelease(key);
+        return engine.character(Id::HousewifeId).facing;
+    };
+
+    QCOMPARE(tap(Qt::Key_D), Facing::Right);
+    QVERIFY(!engine.character(Id::HousewifeId).facingLeft);
+    QCOMPARE(tap(Qt::Key_A), Facing::Left);
+    QVERIFY(engine.character(Id::HousewifeId).facingLeft);
+    QCOMPARE(tap(Qt::Key_W), Facing::Up);
+    QCOMPARE(tap(Qt::Key_S), Facing::Down);
+
+    // Diagonal input picks the dominant horizontal axis on an exact tie.
+    engine.keyPress(Qt::Key_D);
+    engine.keyPress(Qt::Key_W);
+    engine.advance(0.1);
+    engine.keyRelease(Qt::Key_D);
+    engine.keyRelease(Qt::Key_W);
+    QCOMPARE(engine.character(Id::HousewifeId).facing, Facing::Right);
 }
 
 void GameEngineTest::bowlPickupDropAndEmptyAction()

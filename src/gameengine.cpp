@@ -35,6 +35,35 @@ QPointF keyPointAt(int index)
     return QPointF(props.at(index).x, props.at(index).z);
 }
 
+void setFacingFromVector(GameEngine::CharacterState &c, double dx, double dz)
+{
+    if (std::fabs(dx) < 1e-6 && std::fabs(dz) < 1e-6)
+        return;
+    if (std::fabs(dx) >= std::fabs(dz)) {
+        c.facing = dx < 0.0 ? GameEngine::FacingDirection::Left
+                            : GameEngine::FacingDirection::Right;
+        c.facingLeft = dx < 0.0;
+    } else {
+        c.facing = dz < 0.0 ? GameEngine::FacingDirection::Up
+                            : GameEngine::FacingDirection::Down;
+    }
+}
+
+QPointF facingVector(const GameEngine::CharacterState &c)
+{
+    switch (c.facing) {
+    case GameEngine::FacingDirection::Up:
+        return QPointF(0.0, -1.0);
+    case GameEngine::FacingDirection::Left:
+        return QPointF(-1.0, 0.0);
+    case GameEngine::FacingDirection::Right:
+        return QPointF(1.0, 0.0);
+    case GameEngine::FacingDirection::Down:
+    default:
+        return QPointF(0.0, 1.0);
+    }
+}
+
 bool isMovementKey(int key)
 {
     switch (key) {
@@ -382,6 +411,7 @@ void GameEngine::updateControlledCharacter(double dt)
 
     const QPointF in = inputVector();
     if (std::hypot(in.x(), in.y()) > 0.05) {
+        setFacingFromVector(c, in.x(), in.y());
         double speed = kHousewifeSpeed;
         if (id == DogId)
             speed = kDogControlSpeed;
@@ -395,8 +425,6 @@ void GameEngine::updateControlledCharacter(double dt)
         c.running = c.moving && id != HousewifeId;
 
         if (c.moving) {
-            if (std::fabs(in.x()) > 0.05)
-                c.facingLeft = in.x() < 0.0;
             c.walkPhase += dt * (id == HousewifeId ? 8.0 : 12.0);
 
             if (id != HousewifeId) {
@@ -468,8 +496,9 @@ void GameEngine::updateJump(CharacterState &c, double dt)
 void GameEngine::faceTowards(CharacterState &c, const QPointF &target)
 {
     const double dx = target.x() - c.pos.x();
-    if (std::fabs(dx) > 0.05)
-        c.facingLeft = dx < 0.0;
+    const double dz = target.y() - c.pos.y();
+    if (std::fabs(dx) > 0.05 || std::fabs(dz) > 0.05)
+        setFacingFromVector(c, dx, dz);
 }
 
 void GameEngine::performAction()
@@ -557,12 +586,13 @@ bool GameEngine::pickUpNearest(CharacterId id)
 
 QPointF GameEngine::findDropPosition(const CharacterState &c) const
 {
-    const double fx = c.facingLeft ? -0.38 : 0.38;
+    const QPointF f = facingVector(c);
+    const QPointF side(-f.y(), f.x());
     const QVector<QPointF> offsets{
-        QPointF(0.0, 0.36),
-        QPointF(fx, 0.18),
-        QPointF(-fx, 0.18),
-        QPointF(0.0, -0.38),
+        f * 0.36,
+        f * 0.18 + side * 0.38,
+        f * 0.18 - side * 0.38,
+        f * -0.38,
         QPointF(0.0, 0.0),
     };
     for (const QPointF &off : offsets) {
@@ -704,12 +734,13 @@ void GameEngine::spawnPetPoop(CharacterId petId)
         return;
     }
 
-    const double fx = c.facingLeft ? -0.36 : 0.36;
+    const QPointF f = facingVector(c);
+    const QPointF side(-f.y(), f.x());
     const QVector<QPointF> offsets{
-        QPointF(fx, 0.16),
-        QPointF(0.0, 0.38),
-        QPointF(-fx, 0.16),
-        QPointF(0.0, -0.34),
+        f * 0.36 + side * 0.16,
+        f * 0.38,
+        f * 0.36 - side * 0.16,
+        f * -0.34,
         QPointF(0.0, 0.0),
     };
 
@@ -788,8 +819,9 @@ bool GameEngine::moveAiTo(CharacterId id, const QPointF &target, double speed, b
     c.running = run && c.moving;
     if (c.moving) {
         const double faceDx = target.x() - c.pos.x();
-        if (std::fabs(faceDx) > 0.08)
-            c.facingLeft = faceDx < 0.0;
+        const double faceDz = target.y() - c.pos.y();
+        if (std::fabs(faceDx) > 0.05 || std::fabs(faceDz) > 0.05)
+            setFacingFromVector(c, faceDx, faceDz);
         c.walkPhase += dt * (run ? 12.0 : 8.0);
     }
 
