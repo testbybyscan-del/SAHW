@@ -186,6 +186,7 @@ ctest --test-dir build --output-on-failure
 
 ```
 CMakeLists.txt          сборка целей sahw и test_gameengine
+CHANGELOG.md            история изменений (ведётся по Keep a Changelog)
 main.cpp                CLI, preview-рендер, регистрация QML-типов, запуск
 qml/main.qml            окно, HUD, обработка клавиш
 src/world.h             раскладка участка, прямоугольники, коллизии, константы
