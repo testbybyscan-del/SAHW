@@ -2329,9 +2329,13 @@ void ScenePainter::drawCharacter(QPainter &p, int id, double t)
     QString spriteName;
     if (isHousewife) {
         if (facingUp) {
-            // Back view when walking away from the camera. The sprite pack has
-            // only a standing back pose; a small vertical bob conveys the steps.
-            spriteName = QStringLiteral("housewife/back");
+            // Back view when walking away from the camera. The standing back
+            // pose is provided by the sprite pack; the back-hold variant with
+            // bent arms is used while carrying an item. A small vertical bob
+            // conveys the steps.
+            spriteName = c.carrying != GameEngine::CarryKind::None
+                    ? QStringLiteral("housewife/back_hold")
+                    : QStringLiteral("housewife/back");
         } else if (facingSide) {
             // Profile view for horizontal movement (sprites face right and
             // are mirrored by drawBillboard when facing left).
