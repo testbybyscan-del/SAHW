@@ -28,14 +28,124 @@
 - Пока питомец под управлением игрока, его таймеры голода и появления кучек заморожены.
 - AI-питомец с голодом ≥ 0.82 показывает пузырь «Еда!», издаёт звук и прыгает; если миска полна и доступна — бежит к ней, иначе идёт к Домохозяйке.
 
-## Сборка
+## Установка
 
-Требования: CMake ≥ 3.16, компилятор с C++17, Qt 5.15 (`Core`, `Gui`, `Qml`, `Quick`, `Multimedia`, `Test`). QtQuick.Controls не требуется; Qt3D/Quick3D не используются — сцена рисуется собственным софтверным перспективным рендерером на `QPainter`.
+### Требования
+
+- ОС: Linux с графической сессией (X11 или Wayland); для headless-проверки подходит любой Linux без дисплея.
+- CMake ≥ 3.16.
+- Компилятор с поддержкой C++17 (GCC ≥ 9 или Clang ≥ 10).
+- Qt **5.15** (именно Qt 5, не Qt 6) с компонентами `Core`, `Gui`, `Qml`, `Quick`, `Multimedia`, `Test`, а также QML-модули `QtQuick` и `QtQuick.Window`.
+- `QtQuick.Controls`, Qt3D и QtQuick3D не требуются: сцена рисуется собственным софтверным перспективным рендерером на `QPainter`.
+- Для звука желательно установить плагины Qt Multimedia (см. команды ниже).
+
+### 1. Установка зависимостей
+
+#### Ubuntu 24.04 / Debian 12 и новее
+
+```bash
+sudo apt update
+sudo apt install -y \
+  build-essential cmake \
+  qtbase5-dev qtdeclarative5-dev qtmultimedia5-dev \
+  qml-module-qtquick2 qml-module-qtquick-window2 \
+  libqt5multimedia5-plugins
+```
+
+Минимальный набор без звуковых плагинов: `build-essential cmake qtbase5-dev qtdeclarative5-dev qtmultimedia5-dev`.
+
+#### Fedora
+
+```bash
+sudo dnf install -y \
+  gcc-c++ cmake \
+  qt5-qtbase-devel qt5-qtdeclarative-devel qt5-qtmultimedia-devel
+```
+
+#### Arch Linux / Manjaro
+
+```bash
+sudo pacman -S --needed base-devel cmake qt5-base qt5-declarative qt5-multimedia
+```
+
+Если в вашем репозитории пакеты `qt5-*` уже отсутствуют, установите их из AUR (например, через `yay -S qt5-base qt5-declarative qt5-multimedia`).
+
+Проверено на Ubuntu 24.04.5: CMake 3.28.3, GCC 13.3, Qt 5.15.13.
+
+### 2. Получение исходников
+
+```bash
+git clone https://github.com/testbybyscan-del/SAHW.git
+cd SAHW
+```
+
+Вместо `git clone` можно скачать архив репозитория через кнопку **Code → Download ZIP** на GitHub и распаковать его.
+
+### 3. Сборка
 
 ```bash
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j"$(nproc)"
 ```
+
+- Для отладочной сборки используйте `-DCMAKE_BUILD_TYPE=Debug`.
+- Если Qt 5 установлен в нестандартный префикс, передайте `-DCMAKE_PREFIX_PATH=/путь/к/qt5`.
+- Если не нужны тесты (или нет компонента Qt5 Test), добавьте `-DBUILD_TESTING=OFF`.
+- В результате в каталоге `build/` появятся два исполняемых файла: `sahw` (игра) и `test_gameengine` (тесты).
+
+### 4. Проверка установки
+
+Тесты:
+
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+Headless-рендер одного кадра (работает без дисплея и проверяет, что QML-сцена и ресурсы собраны корректно):
+
+```bash
+QT_QPA_PLATFORM=offscreen ./build/sahw \
+  --render-preview /tmp/sahw-preview.png --size 1600x900 --seed 7 --advance 5.0
+```
+
+Команда должна завершиться с кодом 0 и создать файл `/tmp/sahw-preview.png`.
+
+### 5. Запуск
+
+```bash
+./build/sahw            # полноэкранный режим
+./build/sahw --windowed # окно 1600x900
+```
+
+Остальные параметры командной строки описаны в разделе [Запуск](#запуск).
+
+### Обновление
+
+```bash
+cd SAHW
+git pull
+cmake --build build -j"$(nproc)"
+```
+
+### Удаление
+
+```bash
+rm -rf build   # только артефакты сборки
+rm -rf SAHW    # проект целиком
+```
+
+Пакеты Qt 5 и CMake, установленные через пакетный менеджер, при необходимости удаляются обычными средствами (`sudo apt remove ...`).
+
+### Диагностика
+
+| Проблема | Решение |
+| --- | --- |
+| `Could not find a package configuration file provided by "Qt5"` | Не установлены dev-пакеты Qt 5 или CMake видит только Qt 6. Установите `qtbase5-dev qtdeclarative5-dev qtmultimedia5-dev` (Ubuntu) и при нестандартном пути к Qt укажите `-DCMAKE_PREFIX_PATH`. |
+| `qt.qpa.plugin: Could not load the Qt platform plugin "xcb"` | На минимальной системе не хватает библиотек X11/xcb: `sudo apt install libxcb-xinerama0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxkbcommon-x11-0` (Ubuntu). Для проверки без дисплея запускайте с `QT_QPA_PLATFORM=offscreen`. |
+| Нет звука | Установите `libqt5multimedia5-plugins` (Ubuntu/Debian). Проверить игру без звука: `./build/sahw --mute`. |
+| `CMake 3.16 or higher is required` | Обновите CMake из репозитория ОС или через `pip install --user "cmake>=3.16"`. |
+| Тесты не собираются из-за отсутствия Qt5Test | Пересоберите с `-DBUILD_TESTING=OFF` или доустановите `qtbase5-dev`. |
+| Запуск по SSH / в контейнере падает из-за отсутствия дисплея | Используйте `QT_QPA_PLATFORM=offscreen` с `--render-preview`. |
 
 ## Запуск
 
