@@ -2318,6 +2318,9 @@ void ScenePainter::drawCharacter(QPainter &p, int id, double t)
 
     const bool isHousewife = (id == GameEngine::HousewifeId);
     const bool facingUp = isHousewife && c.facing == GameEngine::FacingDirection::Up;
+    const bool facingSide = isHousewife
+            && (c.facing == GameEngine::FacingDirection::Left
+                || c.facing == GameEngine::FacingDirection::Right);
     const bool facingLeft = isHousewife
             ? (c.facing == GameEngine::FacingDirection::Left)
             : c.facingLeft;
@@ -2329,6 +2332,17 @@ void ScenePainter::drawCharacter(QPainter &p, int id, double t)
             // Back view when walking away from the camera. The sprite pack has
             // only a standing back pose; a small vertical bob conveys the steps.
             spriteName = QStringLiteral("housewife/back");
+        } else if (facingSide) {
+            // Profile view for horizontal movement (sprites face right and
+            // are mirrored by drawBillboard when facing left).
+            if (c.carrying != GameEngine::CarryKind::None) {
+                spriteName = QStringLiteral("housewife/side_hold");
+            } else if (c.moving) {
+                const int frame = int(std::floor(c.walkPhase)) % 8;
+                spriteName = QStringLiteral("housewife/side_walk%1").arg(frame);
+            } else {
+                spriteName = QStringLiteral("housewife/side_idle");
+            }
         } else if (c.carrying != GameEngine::CarryKind::None) {
             spriteName = QStringLiteral("housewife/hold");
         } else if (c.moving) {

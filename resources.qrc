@@ -54,6 +54,16 @@
         <file>assets/sprites/housewife/back.png</file>
         <file>assets/sprites/housewife/hold.png</file>
         <file>assets/sprites/housewife/idle.png</file>
+        <file>assets/sprites/housewife/side_hold.png</file>
+        <file>assets/sprites/housewife/side_idle.png</file>
+        <file>assets/sprites/housewife/side_walk0.png</file>
+        <file>assets/sprites/housewife/side_walk1.png</file>
+        <file>assets/sprites/housewife/side_walk2.png</file>
+        <file>assets/sprites/housewife/side_walk3.png</file>
+        <file>assets/sprites/housewife/side_walk4.png</file>
+        <file>assets/sprites/housewife/side_walk5.png</file>
+        <file>assets/sprites/housewife/side_walk6.png</file>
+        <file>assets/sprites/housewife/side_walk7.png</file>
         <file>assets/sprites/housewife/walk0.png</file>
         <file>assets/sprites/housewife/walk1.png</file>
         <file>assets/sprites/housewife/walk2.png</file>
