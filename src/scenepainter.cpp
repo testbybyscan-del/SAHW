@@ -2390,8 +2390,8 @@ void ScenePainter::drawCharacter(QPainter &p, int id, double t)
     const QImage &img = sprite(spriteName);
     const double spriteBaseY = baseY;
 
-    // Carried item in hands / mouth, drawn in front of the sprite (except in
-    // the back view, where the body hides the item carried in front of it).
+    // Carried item in hands / mouth, drawn after (in front of) the sprite:
+    // in the back view it rests on the fists of back_hold and must stay visible.
     const auto drawCarriedItem = [&]() {
         if (c.carrying == GameEngine::CarryKind::None)
             return;
@@ -2401,11 +2401,15 @@ void ScenePainter::drawCharacter(QPainter &p, int id, double t)
             if (facingUp) {
                 ix = x;
                 iz = z - 0.08;
+                // Back view: bent arms of back_hold, fists at ~0.42 world
+                // units above ground (row ~149 of 197). The old 0.98 placed
+                // the item at face level.
+                iy = baseY + 0.42;
             } else {
                 ix += dir * 0.25;
                 iz += 0.06;
+                iy = baseY + 0.98;
             }
-            iy = baseY + 0.98;
             itemScale = (c.carrying == GameEngine::CarryKind::Bowl) ? 0.78 : 0.72;
         } else if (isDog) {
             ix += dir * 0.30;
@@ -2435,12 +2439,9 @@ void ScenePainter::drawCharacter(QPainter &p, int id, double t)
         }
     };
 
-    if (facingUp)
-        drawCarriedItem();
     if (!img.isNull())
         drawBillboard(p, img, x, spriteBaseY, z, height, facingLeft);
-    if (!facingUp)
-        drawCarriedItem();
+    drawCarriedItem();
 
     // Speech bubble for a hungry AI pet.
     if (id != GameEngine::HousewifeId && m_engine->roleMode() == 0 && c.demanding
