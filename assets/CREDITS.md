@@ -6,7 +6,7 @@
 
 - **Kenney — Toon Characters: Female person** (позы `idle`, `walk0–walk7`, `hold`, `back` — вид со спины для движения вверх).
   Источник: https://kenney.nl/assets/toon-characters-1 (зеркало: https://github.com/shorepine/kenney, `2d/Toon Characters/Female person`).
-- **SAHW — спрайты профиля и поза с занятыми руками** (`side_idle`, `side_hold`, `side_walk0–side_walk7`, `back_hold`) — оригинальные спрайты проекта по палитре и пропорциям персонажа Kenney: профиль для движения влево/вправо и вариант вида со спины с согнутыми руками для переноски предмета.
+- **SAHW — спрайты профиля и поза с занятыми руками** (`side_idle`, `side_hold`, `side_walk0–side_walk7`, `back_hold`, `back_walk0–back_walk3`) — оригинальные спрайты проекта по палитре и пропорциям персонажа Kenney: профиль для движения влево/вправо, вариант вида со спины с согнутыми руками для переноски предмета и покадровый цикл ходьбы со спины, сгенерированный из позы `back`.
 - **Kenney — Background Elements Remastered** (деревья, кусты, облака).
   Источник: https://kenney.nl/assets/background-elements-remastered (зеркало `shorepine/kenney`).
 - **Kenney — Foliage Sprites** (растения парника, перекрашены в зелёный).

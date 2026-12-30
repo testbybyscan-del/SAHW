@@ -2,18 +2,18 @@
     <qresource prefix="/">
         <file>qml/main.qml</file>
         <file>assets/sounds/cat_meow.wav</file>
-        <file>assets/sounds/clean_ok.ogg</file>
+        <file>assets/sounds/clean_ok.wav</file>
         <file>assets/sounds/dog_bark.wav</file>
-        <file>assets/sounds/drop.ogg</file>
-        <file>assets/sounds/feed_ok.ogg</file>
-        <file>assets/sounds/nothing.ogg</file>
-        <file>assets/sounds/pickup.ogg</file>
-        <file>assets/sounds/poop.ogg</file>
-        <file>assets/sounds/role_swap.ogg</file>
-        <file>assets/sounds/step0.ogg</file>
-        <file>assets/sounds/step1.ogg</file>
-        <file>assets/sounds/step2.ogg</file>
-        <file>assets/sounds/step3.ogg</file>
+        <file>assets/sounds/drop.wav</file>
+        <file>assets/sounds/feed_ok.wav</file>
+        <file>assets/sounds/nothing.wav</file>
+        <file>assets/sounds/pickup.wav</file>
+        <file>assets/sounds/poop.wav</file>
+        <file>assets/sounds/role_swap.wav</file>
+        <file>assets/sounds/step0.wav</file>
+        <file>assets/sounds/step1.wav</file>
+        <file>assets/sounds/step2.wav</file>
+        <file>assets/sounds/step3.wav</file>
         <file>assets/sprites/bush1.png</file>
         <file>assets/sprites/bush2.png</file>
         <file>assets/sprites/bush3.png</file>
@@ -53,6 +53,10 @@
         <file>assets/sprites/dog/walk_4.png</file>
         <file>assets/sprites/housewife/back.png</file>
         <file>assets/sprites/housewife/back_hold.png</file>
+        <file>assets/sprites/housewife/back_walk0.png</file>
+        <file>assets/sprites/housewife/back_walk1.png</file>
+        <file>assets/sprites/housewife/back_walk2.png</file>
+        <file>assets/sprites/housewife/back_walk3.png</file>
         <file>assets/sprites/housewife/hold.png</file>
         <file>assets/sprites/housewife/idle.png</file>
         <file>assets/sprites/housewife/side_hold.png</file>

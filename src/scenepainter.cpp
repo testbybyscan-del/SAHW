@@ -2329,13 +2329,18 @@ void ScenePainter::drawCharacter(QPainter &p, int id, double t)
     QString spriteName;
     if (isHousewife) {
         if (facingUp) {
-            // Back view when walking away from the camera. The standing back
-            // pose is provided by the sprite pack; the back-hold variant with
-            // bent arms is used while carrying an item. A small vertical bob
-            // conveys the steps.
-            spriteName = c.carrying != GameEngine::CarryKind::None
-                    ? QStringLiteral("housewife/back_hold")
-                    : QStringLiteral("housewife/back");
+            // Back view when walking away from the camera. The back-hold
+            // variant with bent arms is used while carrying an item; the
+            // four-frame back walk cycle (generated from the standing back
+            // pose) animates the steps otherwise.
+            if (c.carrying != GameEngine::CarryKind::None) {
+                spriteName = QStringLiteral("housewife/back_hold");
+            } else if (c.moving) {
+                const int frame = int(std::floor(c.walkPhase)) % 4;
+                spriteName = QStringLiteral("housewife/back_walk%1").arg(frame);
+            } else {
+                spriteName = QStringLiteral("housewife/back");
+            }
         } else if (facingSide) {
             // Profile view for horizontal movement (sprites face right and
             // are mirrored by drawBillboard when facing left).
@@ -2383,9 +2388,7 @@ void ScenePainter::drawCharacter(QPainter &p, int id, double t)
     }
 
     const QImage &img = sprite(spriteName);
-    double spriteBaseY = baseY;
-    if (facingUp && c.moving && !c.jumping)
-        spriteBaseY += 0.03 * std::fabs(std::sin(c.walkPhase * 1.5707963267948966));
+    const double spriteBaseY = baseY;
 
     // Carried item in hands / mouth, drawn in front of the sprite (except in
     // the back view, where the body hides the item carried in front of it).

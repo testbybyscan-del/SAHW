@@ -105,19 +105,19 @@ GameEngine::~GameEngine() = default;
 void GameEngine::initAudio()
 {
     const QVector<QPair<QString, QString>> files{
-        {QStringLiteral("pickup"), QStringLiteral("pickup.ogg")},
-        {QStringLiteral("drop"), QStringLiteral("drop.ogg")},
-        {QStringLiteral("feed_ok"), QStringLiteral("feed_ok.ogg")},
-        {QStringLiteral("clean_ok"), QStringLiteral("clean_ok.ogg")},
-        {QStringLiteral("nothing"), QStringLiteral("nothing.ogg")},
-        {QStringLiteral("poop"), QStringLiteral("poop.ogg")},
-        {QStringLiteral("step0"), QStringLiteral("step0.ogg")},
-        {QStringLiteral("step1"), QStringLiteral("step1.ogg")},
-        {QStringLiteral("step2"), QStringLiteral("step2.ogg")},
-        {QStringLiteral("step3"), QStringLiteral("step3.ogg")},
+        {QStringLiteral("pickup"), QStringLiteral("pickup.wav")},
+        {QStringLiteral("drop"), QStringLiteral("drop.wav")},
+        {QStringLiteral("feed_ok"), QStringLiteral("feed_ok.wav")},
+        {QStringLiteral("clean_ok"), QStringLiteral("clean_ok.wav")},
+        {QStringLiteral("nothing"), QStringLiteral("nothing.wav")},
+        {QStringLiteral("poop"), QStringLiteral("poop.wav")},
+        {QStringLiteral("step0"), QStringLiteral("step0.wav")},
+        {QStringLiteral("step1"), QStringLiteral("step1.wav")},
+        {QStringLiteral("step2"), QStringLiteral("step2.wav")},
+        {QStringLiteral("step3"), QStringLiteral("step3.wav")},
         {QStringLiteral("dog_bark"), QStringLiteral("dog_bark.wav")},
         {QStringLiteral("cat_meow"), QStringLiteral("cat_meow.wav")},
-        {QStringLiteral("role_swap"), QStringLiteral("role_swap.ogg")},
+        {QStringLiteral("role_swap"), QStringLiteral("role_swap.wav")},
     };
 
     for (const auto &entry : files) {
